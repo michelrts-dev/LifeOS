@@ -12,7 +12,8 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  # Deixa a publicação em andamento terminar; a próxima entra na fila.
+  cancel-in-progress: false
 
 jobs:
   build:

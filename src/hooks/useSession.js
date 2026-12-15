@@ -7,7 +7,8 @@ export function useSession() {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setSession(data.session ?? null)).catch(() => setSession(null));
+    // O primeiro evento (INITIAL_SESSION) já traz a sessão salva; um getSession() à parte
+    // poderia responder depois de um login ou logout e sobrescrevê-lo.
     const { data } = supabase.auth.onAuthStateChange((_event, next) => setSession(next ?? null));
     return () => data.subscription.unsubscribe();
   }, []);
