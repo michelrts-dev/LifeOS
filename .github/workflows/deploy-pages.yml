@@ -31,11 +31,10 @@ jobs:
       - name: Build application
         run: npm run build
         env:
-          # A chave Publishable é pública e própria para uso no navegador.
-          # As variáveis do repositório têm prioridade; os fallbacks evitam
-          # publicar uma tela de login desativada quando elas não estão cadastradas.
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://tcxbdtigsphbzvzlhehw.supabase.co' }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_5jVQEgZebHkmTLSjg6vDjg_IcaDQW6V' }}
+          # Projeto Supabase "LifeOS" (fhdgxjzpqghjyufzedzs). A chave publishable é pública
+          # e própria para o navegador; o acesso aos dados é protegido por RLS.
+          VITE_SUPABASE_URL: https://fhdgxjzpqghjyufzedzs.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_XQzqBr7x5SfHkw-14ozS_Q_qvZyISIu
           GITHUB_ACTIONS: true
       - name: Verify Vite output
         run: |
