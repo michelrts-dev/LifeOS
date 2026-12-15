@@ -1,0 +1,64 @@
+# LifeOS
+
+Workspace pessoal para organizar tarefas, projetos, anotações e hábitos.
+
+## Tecnologias
+
+- React 19 + Vite 8
+- Supabase (Auth, PostgreSQL e Row Level Security)
+- GitHub Pages via GitHub Actions
+
+## Estrutura
+
+```text
+src/
+├── main.jsx              # ponto de entrada
+├── App.jsx               # sessão, navegação e ações do workspace
+├── components/           # login, layout, lista de tarefas, modal, UI comum
+├── pages/                # visão geral, tarefas, projetos, anotações, hábitos, configurações
+├── hooks/                # useSession (auth) e useWorkspace (dados)
+├── lib/                  # cliente Supabase e regras puras testáveis
+└── styles.css
+supabase/migrations/      # histórico versionado do banco
+tests/                    # testes com node --test
+```
+
+## Executar localmente
+
+Requer Node.js 20.19+ ou 22.12+.
+
+1. `npm install`
+2. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
+3. `npm run dev` e abra `http://localhost:5173/`.
+4. Antes de abrir um PR: `npm test` e `npm run build`.
+
+Nunca publique `.env.local`, senhas ou chaves secret/service_role. A chave publishable pode ir para o navegador porque o acesso é protegido por RLS.
+
+## Publicação no GitHub Pages
+
+O workflow `deploy-pages.yml` publica a cada push na `main` e confere, depois do deploy, se o HTML e os bundles respondem com HTTP 200.
+
+1. **Settings → Pages → Source:** GitHub Actions.
+2. **Settings → Secrets and variables → Actions → Variables:** `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (sem elas, o build usa o projeto Supabase padrão definido no workflow).
+
+Endereço esperado: `https://michelrts-dev.github.io/LifeOS/`
+
+### URLs de autenticação no Supabase
+
+Em **Authentication → URL Configuration**, use o endereço publicado como Site URL e adicione aos Redirect URLs:
+
+```text
+https://michelrts-dev.github.io/LifeOS/**
+http://localhost:5173/**
+```
+
+## Funcionalidades
+
+- Login e cadastro por e-mail e senha, com perfil criado automaticamente.
+- Visão geral com indicadores e progresso das tarefas.
+- Tarefas: criar (com prioridade e prazo), concluir, filtrar e excluir.
+- Projetos, anotações e hábitos: criar, listar e excluir.
+
+## Próximas entregas
+
+Edição de registros, registro diário de hábitos (`habit_logs`), calendário, finanças, notificações.
