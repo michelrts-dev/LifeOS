@@ -121,14 +121,22 @@ ul { list-style: none; margin: 0; padding: 0; }
 .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .project-card, .note-card { min-height: 170px; display: flex; flex-direction: column; }
 .card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-.card-top .icon-btn { margin-left: auto; }
+.row-actions { display: flex; gap: 2px; margin-left: auto; }
 .project-dot { width: 10px; height: 10px; border-radius: 50%; }
 .project-card p, .note-card p { font-size: 13px; line-height: 1.6; color: #9aa7bd; flex: 1; white-space: pre-line; }
 .project-card small, .note-card small { font-size: 12px; color: #7a89a3; }
 .note-meta { font-size: 11px; color: #7bd1df; letter-spacing: 1.2px; }
 .habit-row { display: flex; align-items: center; gap: 13px; padding: 15px 0; border-bottom: 1px solid var(--line); }
 .habit-row:last-child { border: 0; }
-.habit-symbol { width: 37px; height: 37px; display: grid; place-items: center; border-radius: 11px; background: #243958; color: #83d4e2; flex: none; }
+.habit-check { flex: none; min-width: 112px; border: 1px solid #3a5278; border-radius: 9px; background: transparent; color: #aebfdb; padding: 9px 10px; font-size: 12px; font-weight: 600; }
+.habit-check:hover:not(:disabled) { background: #1a2944; }
+.habit-check.checked { background: #1d3b3c; border-color: #3f8f7d; color: #8ee0c8; }
+.habit-history { display: flex; gap: 4px; list-style: none; margin: 6px 0 0; padding: 0; }
+.habit-history li { width: 10px; height: 10px; border-radius: 3px; background: #22304a; }
+.habit-history li.done { background: #76d5c5; }
+.streak { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.streak svg { width: 15px; height: 15px; }
+.streak.active { color: #f3b47d; }
 .habit-copy { display: grid; gap: 4px; flex: 1; min-width: 0; }
 .habit-copy strong { font-size: 14px; }
 .habit-copy small { font-size: 12px; color: var(--muted); }
@@ -193,5 +201,7 @@ ul { list-style: none; margin: 0; padding: 0; }
   .auth-decoration { display: none; }
   .filter-bar { overflow-x: auto; }
   .priority { display: none; }
+  .habit-row { flex-wrap: wrap; }
+  .habit-copy { flex-basis: calc(100% - 130px); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

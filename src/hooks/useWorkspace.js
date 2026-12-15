@@ -1,7 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 
-export const TABLES = ['tasks', 'projects', 'notes', 'habits'];
+export const TABLES = ['tasks', 'projects', 'notes', 'habits', 'habit_logs'];
+const PAGE = 1000; // limite padrão de linhas por requisição da API do Supabase
+
+// Busca a tabela inteira em páginas, para não cortar o histórico em silêncio.
+async function fetchAll(table) {
+  const rows = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase.from(table).select('*').order('created_at', { ascending: false }).order('id').range(from, from + PAGE - 1);
+    if (error) return { data: rows, error };
+    rows.push(...data);
+    if (data.length < PAGE) return { data: rows, error: null };
+  }
+}
+
 const empty = () => Object.fromEntries(TABLES.map(table => [table, []]));
 
 export function useWorkspace(userId) {
@@ -15,7 +28,7 @@ export function useWorkspace(userId) {
     setLoading(true);
     setError('');
 
-    Promise.all(TABLES.map(table => supabase.from(table).select('*').order('created_at', { ascending: false })))
+    Promise.all(TABLES.map(fetchAll))
       .then(results => {
         if (!active) return;
         const failed = TABLES.filter((_, i) => results[i].error);
@@ -43,7 +56,12 @@ export function useWorkspace(userId) {
   const remove = useCallback(async (table, id) => {
     const { error: err } = await supabase.from(table).delete().eq('id', id);
     if (err) throw err;
-    setData(prev => ({ ...prev, [table]: prev[table].filter(row => row.id !== id) }));
+    setData(prev => {
+      const next = { ...prev, [table]: prev[table].filter(row => row.id !== id) };
+      // O banco apaga os registros do hábito em cascata; a tela acompanha.
+      if (table === 'habits') next.habit_logs = prev.habit_logs.filter(log => log.habit_id !== id);
+      return next;
+    });
   }, []);
 
   return { data, loading, error, setError, create, update, remove };

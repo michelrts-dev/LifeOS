@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  filterTasks, nextTaskStatus, overviewStats, displayName, greeting, cleanPayload, authRedirectUrl,
+  filterTasks, nextTaskStatus, overviewStats, displayName, greeting, formPayload, authRedirectUrl,
+  dayKey, addDays, weekKey, habitStreak, habitHistory,
 } from '../src/lib/domain.js';
 
 const tasks = [
@@ -44,11 +45,58 @@ test('greeting muda com a hora do dia', () => {
   assert.equal(greeting(new Date(2026, 0, 1, 21)), 'Boa noite');
 });
 
-test('cleanPayload remove campos vazios e espaços', () => {
-  assert.deepEqual(cleanPayload({ title: '  Ler  ', description: '   ', priority: 'high' }), { title: 'Ler', priority: 'high' });
+const fields = [
+  { name: 'title' },
+  { name: 'description' },
+  { name: 'content', emptyValue: '' },
+  { name: 'is_active', type: 'boolean' },
+];
+
+test('formPayload omite vazios na criação para o banco usar os defaults', () => {
+  assert.deepEqual(formPayload({ title: '  Ler  ', description: '   ', content: '', is_active: 'true' }, fields), { title: 'Ler', is_active: true });
+});
+
+test('formPayload limpa campos vazios na edição respeitando colunas not null', () => {
+  assert.deepEqual(formPayload({ title: 'Ler', description: '', content: '', is_active: 'false' }, fields, true), { title: 'Ler', description: null, content: '', is_active: false });
 });
 
 test('authRedirectUrl preserva o subcaminho do GitHub Pages', () => {
   assert.equal(authRedirectUrl('https://michelrts-dev.github.io', '/LifeOS/'), 'https://michelrts-dev.github.io/LifeOS/');
   assert.equal(authRedirectUrl('http://localhost:5173', '/'), 'http://localhost:5173/');
+});
+
+test('dayKey usa a data local e addDays atravessa meses e anos', () => {
+  assert.equal(dayKey(new Date(2026, 0, 5, 23, 30)), '2026-01-05');
+  assert.equal(addDays('2026-03-01', -1), '2026-02-28');
+  assert.equal(addDays('2026-12-31', 1), '2027-01-01');
+});
+
+test('weekKey devolve a segunda-feira da semana', () => {
+  assert.equal(weekKey('2026-12-15'), '2026-12-14'); // terça
+  assert.equal(weekKey('2026-12-20'), '2026-12-14'); // domingo
+  assert.equal(weekKey('2026-12-14'), '2026-12-14'); // segunda
+});
+
+test('habitStreak diário conta dias seguidos e não quebra antes de registrar hoje', () => {
+  const today = '2026-12-15';
+  assert.equal(habitStreak(['2026-12-15', '2026-12-14', '2026-12-13', '2026-12-11'], 'daily', today), 3);
+  assert.equal(habitStreak(['2026-12-14', '2026-12-13'], 'daily', today), 2);
+  assert.equal(habitStreak(['2026-12-12'], 'daily', today), 0);
+  assert.equal(habitStreak([], 'daily', today), 0);
+});
+
+test('habitStreak semanal conta semanas seguidas com pelo menos um registro', () => {
+  const today = '2026-12-15';
+  assert.equal(habitStreak(['2026-12-15', '2026-12-09', '2026-12-01'], 'weekly', today), 3);
+  assert.equal(habitStreak(['2026-12-10', '2026-12-02'], 'weekly', today), 2);
+  assert.equal(habitStreak(['2026-11-20'], 'weekly', today), 0);
+});
+
+test('habitHistory lista os últimos dias em ordem marcando os registrados', () => {
+  const history = habitHistory(['2026-12-15', '2026-12-13'], '2026-12-15', 3);
+  assert.deepEqual(history, [
+    { key: '2026-12-13', done: true },
+    { key: '2026-12-14', done: false },
+    { key: '2026-12-15', done: true },
+  ]);
 });

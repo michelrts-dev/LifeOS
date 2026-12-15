@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import AuthScreen from './components/AuthScreen.jsx';
-import CreateModal from './components/CreateModal.jsx';
+import RecordModal from './components/RecordModal.jsx';
 import Layout from './components/Layout.jsx';
 import Overview from './pages/Overview.jsx';
 import Tasks from './pages/Tasks.jsx';
 import { Habits, Notes, Projects, Settings } from './pages/Collections.jsx';
 import { useSession } from './hooks/useSession.js';
 import { useWorkspace } from './hooks/useWorkspace.js';
-import { nextTaskStatus } from './lib/domain.js';
+import { dayKey, nextTaskStatus } from './lib/domain.js';
 import { supabase } from './lib/supabase.js';
 
 function Splash() {
@@ -25,7 +25,7 @@ export default function App() {
 function Workspace({ user }) {
   const { data, loading, error, setError, create, update, remove } = useWorkspace(user.id);
   const [section, setSection] = useState('overview');
-  const [creating, setCreating] = useState(null);
+  const [editor, setEditor] = useState(null); // { table, row? }
 
   // Ações que falham mostram o erro no topo em vez de um alert().
   const guard = action => async (...args) => {
@@ -35,14 +35,25 @@ function Workspace({ user }) {
     onToggle: guard(task => update('tasks', task.id, { status: nextTaskStatus(task.status) })),
     onDelete: guard(task => remove('tasks', task.id)),
   };
-  const deleteFrom = table => guard(row => remove(table, row.id));
+  const recordActions = table => ({
+    onNew: () => setEditor({ table }),
+    onEdit: row => setEditor({ table, row }),
+    onDelete: guard(row => remove(table, row.id)),
+  });
+  const openNew = table => setEditor({ table });
+  const toggleHabitToday = guard(habit => {
+    const today = dayKey();
+    const log = data.habit_logs.find(item => item.habit_id === habit.id && item.completed_on === today);
+    return log ? remove('habit_logs', log.id) : create('habit_logs', { habit_id: habit.id, completed_on: today });
+  });
+  const saveRecord = values => (editor.row ? update(editor.table, editor.row.id, values) : create(editor.table, values));
 
   const pages = {
-    overview: <Overview user={user} data={data} onNew={setCreating} onNavigate={setSection} taskActions={taskActions} />,
-    tasks: <Tasks tasks={data.tasks} onNew={setCreating} taskActions={taskActions} />,
-    projects: <Projects projects={data.projects} onNew={setCreating} onDelete={deleteFrom('projects')} />,
-    notes: <Notes notes={data.notes} onNew={setCreating} onDelete={deleteFrom('notes')} />,
-    habits: <Habits habits={data.habits} onNew={setCreating} onDelete={deleteFrom('habits')} />,
+    overview: <Overview user={user} data={data} onNew={openNew} onNavigate={setSection} taskActions={taskActions} />,
+    tasks: <Tasks tasks={data.tasks} onNew={openNew} taskActions={taskActions} />,
+    projects: <Projects projects={data.projects} {...recordActions('projects')} />,
+    notes: <Notes notes={data.notes} {...recordActions('notes')} />,
+    habits: <Habits habits={data.habits} logs={data.habit_logs} onToggleToday={toggleHabitToday} {...recordActions('habits')} />,
     settings: <Settings user={user} />,
   };
 
@@ -50,7 +61,7 @@ function Workspace({ user }) {
     <Layout user={user} section={section} onNavigate={setSection} onSignOut={() => supabase.auth.signOut()} openTasks={data.tasks.filter(t => t.status !== 'done').length}>
       {error && <div className="notice" role="alert">{error}</div>}
       {loading ? <p className="muted" role="status">Carregando seus dados…</p> : pages[section]}
-      {creating && <CreateModal table={creating} onCreate={create} onClose={() => setCreating(null)} />}
+      {editor && <RecordModal table={editor.table} row={editor.row} onSave={saveRecord} onClose={() => setEditor(null)} />}
     </Layout>
   );
 }
