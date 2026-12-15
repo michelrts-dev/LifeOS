@@ -54,13 +54,13 @@ export function Notes({ notes, onNew, onEdit, onDelete }) {
   );
 }
 
-function HabitRow({ habit, days, today, onToggleToday, onEdit, onDelete }) {
+function HabitRow({ habit, days, today, saving, onToggleToday, onEdit, onDelete }) {
   const doneToday = days.includes(today);
   const streak = habitStreak(days, habit.frequency, today);
   const unit = habit.frequency === 'weekly' ? (streak === 1 ? 'semana' : 'semanas') : (streak === 1 ? 'dia' : 'dias');
   return (
     <li className="habit-row">
-      <button type="button" className={`habit-check ${doneToday ? 'checked' : ''}`} aria-pressed={doneToday} disabled={!habit.is_active} onClick={() => onToggleToday(habit)}>
+      <button type="button" className={`habit-check ${doneToday ? 'checked' : ''}`} aria-pressed={doneToday} disabled={!habit.is_active || saving} onClick={() => onToggleToday(habit)}>
         {doneToday ? '✓ Feito hoje' : 'Marcar hoje'}
       </button>
       <div className="habit-copy">
@@ -78,7 +78,7 @@ function HabitRow({ habit, days, today, onToggleToday, onEdit, onDelete }) {
   );
 }
 
-export function Habits({ habits, logs, onNew, onEdit, onDelete, onToggleToday }) {
+export function Habits({ habits, logs, savingHabits, onNew, onEdit, onDelete, onToggleToday }) {
   const today = dayKey();
   return (
     <>
@@ -92,6 +92,7 @@ export function Habits({ habits, logs, onNew, onEdit, onDelete, onToggleToday })
                 habit={habit}
                 days={logs.filter(log => log.habit_id === habit.id).map(log => log.completed_on)}
                 today={today}
+                saving={savingHabits.has(habit.id)}
                 onToggleToday={onToggleToday}
                 onEdit={onEdit}
                 onDelete={onDelete}

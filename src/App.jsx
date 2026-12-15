@@ -41,10 +41,18 @@ function Workspace({ user }) {
     onDelete: guard(row => remove(table, row.id)),
   });
   const openNew = table => setEditor({ table });
-  const toggleHabitToday = guard(habit => {
-    const today = dayKey();
-    const log = data.habit_logs.find(item => item.habit_id === habit.id && item.completed_on === today);
-    return log ? remove('habit_logs', log.id) : create('habit_logs', { habit_id: habit.id, completed_on: today });
+  // Hábitos com gravação em andamento: um segundo clique antes da resposta é ignorado.
+  const [savingHabits, setSavingHabits] = useState(() => new Set());
+  const toggleHabitToday = guard(async habit => {
+    if (savingHabits.has(habit.id)) return;
+    setSavingHabits(prev => new Set(prev).add(habit.id));
+    try {
+      const today = dayKey();
+      const log = data.habit_logs.find(item => item.habit_id === habit.id && item.completed_on === today);
+      await (log ? remove('habit_logs', log.id) : create('habit_logs', { habit_id: habit.id, completed_on: today }));
+    } finally {
+      setSavingHabits(prev => { const next = new Set(prev); next.delete(habit.id); return next; });
+    }
   });
   const saveRecord = values => (editor.row ? update(editor.table, editor.row.id, values) : create(editor.table, values));
 
@@ -53,7 +61,7 @@ function Workspace({ user }) {
     tasks: <Tasks tasks={data.tasks} onNew={openNew} taskActions={taskActions} />,
     projects: <Projects projects={data.projects} {...recordActions('projects')} />,
     notes: <Notes notes={data.notes} {...recordActions('notes')} />,
-    habits: <Habits habits={data.habits} logs={data.habit_logs} onToggleToday={toggleHabitToday} {...recordActions('habits')} />,
+    habits: <Habits habits={data.habits} logs={data.habit_logs} onToggleToday={toggleHabitToday} savingHabits={savingHabits} {...recordActions('habits')} />,
     settings: <Settings user={user} />,
   };
 
