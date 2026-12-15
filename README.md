@@ -39,7 +39,7 @@ Nunca publique `.env.local`, senhas ou chaves secret/service_role. A chave publi
 O workflow `deploy-pages.yml` publica a cada push na `main` e confere, depois do deploy, se o HTML e os bundles respondem com HTTP 200.
 
 1. **Settings → Pages → Source:** GitHub Actions.
-2. **Settings → Secrets and variables → Actions → Variables:** `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` (sem elas, o build usa o projeto Supabase padrão definido no workflow).
+2. O projeto Supabase de produção (URL e chave publishable) fica definido no próprio `deploy-pages.yml`.
 
 Endereço esperado: `https://michelrts-dev.github.io/LifeOS/`
 
