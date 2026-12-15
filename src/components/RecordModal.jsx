@@ -59,6 +59,7 @@ export default function RecordModal({ table, row, onSave, onClose }) {
   const config = FORMS[table];
   const fields = config.fields.filter(field => row || !field.editOnly);
   const dialogRef = useRef(null);
+  const pressedBackdrop = useRef(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -78,7 +79,10 @@ export default function RecordModal({ table, row, onSave, onClose }) {
   }
 
   return (
-    <dialog ref={dialogRef} className="modal" onClose={onClose} onClick={event => event.target === dialogRef.current && onClose()}>
+    <dialog ref={dialogRef} className="modal" onClose={onClose} 
+      // Fecha só quando o clique começa e termina no fundo, não ao arrastar uma seleção de texto até ele.
+      onMouseDown={event => { pressedBackdrop.current = event.target === dialogRef.current; }}
+      onClick={event => pressedBackdrop.current && event.target === dialogRef.current && onClose()}>
       <form className="modal-card" onSubmit={handleSubmit}>
         <div className="modal-heading">
           <div><p className="eyebrow">LIFEOS / {row ? 'EDITAR' : 'NOVO'} REGISTRO</p><h2>{row ? config.editTitle : config.title}</h2></div>
