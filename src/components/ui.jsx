@@ -30,3 +30,11 @@ export function DeleteButton({ label, onConfirm }) {
     </button>
   );
 }
+
+export function EditButton({ label, onClick }) {
+  return (
+    <button className="icon-btn" type="button" title={label} aria-label={label} onClick={onClick}>
+      <Icon name="edit" />
+    </button>
+  );
+}

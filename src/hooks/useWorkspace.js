@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 
-export const TABLES = ['tasks', 'projects', 'notes', 'habits'];
+// shortcut: carrega todo o histórico de habit_logs; paginar se passar de alguns milhares de registros.
+export const TABLES = ['tasks', 'projects', 'notes', 'habits', 'habit_logs'];
 const empty = () => Object.fromEntries(TABLES.map(table => [table, []]));
 
 export function useWorkspace(userId) {
@@ -43,7 +44,12 @@ export function useWorkspace(userId) {
   const remove = useCallback(async (table, id) => {
     const { error: err } = await supabase.from(table).delete().eq('id', id);
     if (err) throw err;
-    setData(prev => ({ ...prev, [table]: prev[table].filter(row => row.id !== id) }));
+    setData(prev => {
+      const next = { ...prev, [table]: prev[table].filter(row => row.id !== id) };
+      // O banco apaga os registros do hábito em cascata; a tela acompanha.
+      if (table === 'habits') next.habit_logs = prev.habit_logs.filter(log => log.habit_id !== id);
+      return next;
+    });
   }, []);
 
   return { data, loading, error, setError, create, update, remove };

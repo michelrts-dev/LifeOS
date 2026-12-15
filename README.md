@@ -57,8 +57,9 @@ http://localhost:5173/**
 - Login e cadastro por e-mail e senha, com perfil criado automaticamente.
 - Visão geral com indicadores e progresso das tarefas.
 - Tarefas: criar (com prioridade e prazo), concluir, filtrar e excluir.
-- Projetos, anotações e hábitos: criar, listar e excluir.
+- Projetos, anotações e hábitos: criar, editar e excluir (status do projeto e pausa do hábito na edição).
+- Hábitos: marcar o dia, sequência atual (em dias ou semanas, conforme a frequência) e histórico dos últimos 14 dias.
 
 ## Próximas entregas
 
-Edição de registros, registro diário de hábitos (`habit_logs`), calendário, finanças, notificações.
+Edição de tarefas, calendário, finanças, notificações.

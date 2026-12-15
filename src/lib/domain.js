@@ -40,16 +40,66 @@ export function greeting(date = new Date()) {
   return 'Boa noite';
 }
 
-// Remove campos vazios do formulário para o banco aplicar os defaults e os checks.
-export function cleanPayload(values) {
-  return Object.fromEntries(
-    Object.entries(values)
-      .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
-      .filter(([, value]) => value !== ''),
-  );
+// Converte os valores do formulário no payload do banco.
+// Na criação, campos vazios são omitidos para o banco aplicar os defaults.
+// Na edição, viram o valor vazio do campo (null, ou '' quando a coluna é not null).
+export function formPayload(values, fields, editing = false) {
+  const payload = {};
+  for (const field of fields) {
+    let value = values[field.name];
+    if (typeof value === 'string') value = value.trim();
+    if (value === '' || value === undefined) {
+      if (editing) payload[field.name] = field.emptyValue ?? null;
+      continue;
+    }
+    payload[field.name] = field.type === 'boolean' ? value === 'true' : value;
+  }
+  return payload;
 }
 
 // URL de retorno da confirmação de e-mail: precisa manter o subcaminho /LifeOS/ do Pages.
 export function authRedirectUrl(origin, baseUrl) {
   return new URL(baseUrl || '/', origin).href;
+}
+
+// Datas de hábitos como texto YYYY-MM-DD no fuso do usuário, igual à coluna date do banco.
+export function dayKey(date = new Date()) {
+  const pad = n => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+export function addDays(key, days) {
+  const [y, m, d] = key.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+// Segunda-feira da semana do dia, como chave da semana.
+export function weekKey(key) {
+  const [y, m, d] = key.split('-').map(Number);
+  const weekday = (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
+  return addDays(key, -weekday);
+}
+
+// Sequência atual: dias (ou semanas) seguidos com registro. O período corrente
+// ainda sem registro não quebra a sequência, só não conta.
+export function habitStreak(days, frequency, today) {
+  const done = new Set(frequency === 'weekly' ? [...days].map(weekKey) : days);
+  const step = frequency === 'weekly' ? 7 : 1;
+  let cursor = frequency === 'weekly' ? weekKey(today) : today;
+  if (!done.has(cursor)) cursor = addDays(cursor, -step);
+  let streak = 0;
+  while (done.has(cursor)) {
+    streak += 1;
+    cursor = addDays(cursor, -step);
+  }
+  return streak;
+}
+
+// Últimos `count` dias, do mais antigo ao mais recente, marcando os registrados.
+export function habitHistory(days, today, count = 14) {
+  const done = new Set(days);
+  return Array.from({ length: count }, (_, i) => {
+    const key = addDays(today, i - count + 1);
+    return { key, done: done.has(key) };
+  });
 }
