@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 
-export const TABLES = ['tasks', 'projects', 'notes', 'habits', 'habit_logs', 'workouts', 'transactions'];
+export const TABLES = ['tasks', 'projects', 'notes', 'habits', 'habit_logs', 'workouts', 'workout_sets', 'transactions'];
 const PAGE = 1000; // limite padrão de linhas por requisição da API do Supabase
 
 // Busca a tabela inteira em páginas, para não cortar o histórico em silêncio.
@@ -60,6 +60,7 @@ export function useWorkspace(userId) {
       const next = { ...prev, [table]: prev[table].filter(row => row.id !== id) };
       // O banco apaga os registros do hábito em cascata; a tela acompanha.
       if (table === 'habits') next.habit_logs = prev.habit_logs.filter(log => log.habit_id !== id);
+      if (table === 'workouts') next.workout_sets = prev.workout_sets.filter(set => set.workout_id !== id);
       return next;
     });
   }, []);

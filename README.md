@@ -59,7 +59,8 @@ http://localhost:5173/**
 - Tarefas: criar (com prioridade e prazo), concluir, filtrar e excluir.
 - Projetos, anotações e hábitos: criar, editar e excluir (status do projeto e pausa do hábito na edição).
 - Hábitos: marcar o dia, sequência atual (em dias ou semanas, conforme a frequência) e histórico dos últimos 14 dias.
-- Treinos: registrar treino (tipo, data, duração, observações), editar e excluir; resumo da semana.
+- Treinos: registrar treino (tipo, data, duração, observações), editar e excluir; séries por exercício com peso e repetições; resumo da semana.
+- App instalável (PWA): no celular, "Adicionar à tela inicial"; no computador, o ícone de instalar na barra de endereço.
 - Financeiro: lançar entradas e saídas (valor, data, categoria), editar e excluir; entradas, saídas e saldo do mês.
 
 ## Próximas entregas

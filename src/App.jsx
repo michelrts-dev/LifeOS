@@ -63,7 +63,7 @@ function Workspace({ user }) {
     projects: <Projects projects={data.projects} {...recordActions('projects')} />,
     notes: <Notes notes={data.notes} {...recordActions('notes')} />,
     habits: <Habits habits={data.habits} logs={data.habit_logs} onToggleToday={toggleHabitToday} savingHabits={savingHabits} {...recordActions('habits')} />,
-    workouts: <Workouts workouts={data.workouts} {...recordActions('workouts')} />,
+    workouts: <Workouts workouts={data.workouts} sets={data.workout_sets} onAddSet={guard(values => create('workout_sets', values))} onDeleteSet={guard(set => remove('workout_sets', set.id))} {...recordActions('workouts')} />,
     finance: <Finance transactions={data.transactions} {...recordActions('transactions')} />,
     settings: <Settings user={user} />,
   };

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   filterTasks, nextTaskStatus, overviewStats, displayName, greeting, formPayload, authRedirectUrl,
-  dayKey, addDays, weekKey, habitStreak, habitHistory, byDateDesc, workoutWeekStats, monthSummary,
+  dayKey, addDays, weekKey, habitStreak, habitHistory, byDateDesc, workoutWeekStats, monthSummary, groupSets, formatSet,
 } from '../src/lib/domain.js';
 
 const tasks = [
@@ -132,4 +132,18 @@ test('byDateDesc ordena pela data e desempata pela criação', () => {
 test('formPayload converte campos numéricos', () => {
   const numFields = [{ name: 'amount', type: 'number' }, { name: 'duration_min', type: 'number' }];
   assert.deepEqual(formPayload({ amount: '420.35', duration_min: '' }, numFields, true), { amount: 420.35, duration_min: null });
+});
+
+test('groupSets agrupa por exercício na ordem de lançamento', () => {
+  const sets = [
+    { exercise: 'Supino', reps: 8, created_at: '3' },
+    { exercise: 'Remada', reps: 12, created_at: '2' },
+    { exercise: 'Supino', reps: 10, created_at: '1' },
+  ];
+  assert.deepEqual(groupSets(sets).map(g => [g.exercise, g.sets.map(s => s.reps)]), [['Supino', [10, 8]], ['Remada', [12]]]);
+});
+
+test('formatSet mostra carga quando houver', () => {
+  assert.equal(formatSet({ weight_kg: '62.5', reps: 10 }), '62,5 kg × 10');
+  assert.equal(formatSet({ weight_kg: null, reps: 15 }), '15 reps');
 });

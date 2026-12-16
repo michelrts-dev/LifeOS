@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import Icon from '../components/Icon.jsx';
-import { EmptyState, NewButton, PageHeading } from '../components/ui.jsx';
-import { byDateDesc, dayKey, formatMoney, monthSummary, TRANSACTION_KIND_LABELS, WORKOUT_KIND_LABELS, workoutWeekStats } from '../lib/domain.js';
+import { DeleteButton, EmptyState, NewButton, PageHeading } from '../components/ui.jsx';
+import { byDateDesc, dayKey, formatMoney, formatSet, groupSets, monthSummary, TRANSACTION_KIND_LABELS, WORKOUT_KIND_LABELS, workoutWeekStats } from '../lib/domain.js';
 import { RowActions } from './Collections.jsx';
 
 const shortDate = key => new Date(`${key}T12:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
@@ -9,7 +10,68 @@ function StatCard({ label, value, hint, icon, color }) {
   return <article className="stat-card"><span>{label}</span><strong>{value}</strong><small>{hint}</small><div className={`stat-icon ${color}`}><Icon name={icon} /></div></article>;
 }
 
-export function Workouts({ workouts, onNew, onEdit, onDelete }) {
+// Lança uma série. Exercício e carga ficam preenchidos para a próxima série sair num toque.
+function SetForm({ workoutId, exercises, onAddSet }) {
+  const [values, setValues] = useState({ exercise: '', weight_kg: '', reps: '' });
+  const [busy, setBusy] = useState(false);
+  const change = event => setValues(prev => ({ ...prev, [event.target.name]: event.target.value }));
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true);
+    await onAddSet({ workout_id: workoutId, exercise: values.exercise.trim(), weight_kg: values.weight_kg === '' ? null : Number(values.weight_kg), reps: Number(values.reps) });
+    setBusy(false);
+  }
+  const listId = `exercises-${workoutId}`;
+  return (
+    <form className="set-form" onSubmit={submit}>
+      <label>Exercício<input name="exercise" required maxLength={120} list={listId} value={values.exercise} onChange={change} placeholder="Ex.: Supino reto" /></label>
+      <datalist id={listId}>{exercises.map(name => <option key={name} value={name} />)}</datalist>
+      <label>Peso (kg)<input name="weight_kg" type="number" inputMode="decimal" min="0" max="2000" step="0.5" value={values.weight_kg} onChange={change} placeholder="Opcional" /></label>
+      <label>Repetições<input name="reps" type="number" inputMode="numeric" required min="1" max="1000" step="1" value={values.reps} onChange={change} /></label>
+      <button className="primary-btn compact" type="submit" disabled={busy}><Icon name="plus" /> Adicionar série</button>
+    </form>
+  );
+}
+
+function WorkoutRow({ workout, sets, exercises, onAddSet, onDeleteSet, onEdit, onDelete }) {
+  const [open, setOpen] = useState(false);
+  const groups = groupSets(sets);
+  const w = workout;
+  return (
+    <li className="entry-row workout-row">
+      <span className="entry-date">{shortDate(w.performed_on)}</span>
+      <div className="entry-copy">
+        <strong>{w.title}</strong>
+        <small>{WORKOUT_KIND_LABELS[w.kind]}{w.duration_min ? ` · ${w.duration_min} min` : ''}{w.notes ? ` · ${w.notes}` : ''}</small>
+      </div>
+      <button type="button" className="secondary-btn compact" aria-expanded={open} onClick={() => setOpen(v => !v)}>
+        {sets.length ? `${groups.length} exerc. · ${sets.length} séries` : 'Lançar séries'}
+      </button>
+      <RowActions noun="treino" row={w} onEdit={onEdit} onDelete={onDelete} />
+      {open && (
+        <div className="workout-sets">
+          {groups.map(group => (
+            <div key={group.exercise} className="exercise-group">
+              <strong>{group.exercise}</strong>
+              <ol>
+                {group.sets.map((set, i) => (
+                  <li key={set.id} className="set-chip">
+                    <span>{i + 1}ª · {formatSet(set)}</span>
+                    <DeleteButton label={`Excluir série ${i + 1} de ${group.exercise}`} onConfirm={() => onDeleteSet(set)} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+          <SetForm workoutId={w.id} exercises={exercises} onAddSet={onAddSet} />
+        </div>
+      )}
+    </li>
+  );
+}
+
+export function Workouts({ workouts, sets, onAddSet, onDeleteSet, onNew, onEdit, onDelete }) {
+  const exercises = [...new Set(sets.map(set => set.exercise))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
   const today = dayKey();
   const week = workoutWeekStats(workouts, today);
   const last = byDateDesc(workouts, 'performed_on');
@@ -25,14 +87,7 @@ export function Workouts({ workouts, onNew, onEdit, onDelete }) {
         {last.length ? (
           <ul className="entry-list">
             {last.map(w => (
-              <li key={w.id} className="entry-row">
-                <span className="entry-date">{shortDate(w.performed_on)}</span>
-                <div className="entry-copy">
-                  <strong>{w.title}</strong>
-                  <small>{WORKOUT_KIND_LABELS[w.kind]}{w.duration_min ? ` · ${w.duration_min} min` : ''}{w.notes ? ` · ${w.notes}` : ''}</small>
-                </div>
-                <RowActions noun="treino" row={w} onEdit={onEdit} onDelete={onDelete} />
-              </li>
+              <WorkoutRow key={w.id} workout={w} sets={sets.filter(set => set.workout_id === w.id)} exercises={exercises} onAddSet={onAddSet} onDeleteSet={onDeleteSet} onEdit={onEdit} onDelete={onDelete} />
             ))}
           </ul>
         ) : <EmptyState title="Comece pelo treino de hoje." text="Registre o que fez, o tipo e a duração." />}

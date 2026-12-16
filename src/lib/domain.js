@@ -135,3 +135,15 @@ export function monthSummary(transactions, today) {
   }
   return { income: income / 100, expense: expense / 100, balance: (income - expense) / 100 };
 }
+
+// Séries de um treino agrupadas por exercício, na ordem em que foram lançadas.
+export function groupSets(sets) {
+  const groups = new Map();
+  for (const set of [...sets].sort((a, b) => a.created_at.localeCompare(b.created_at))) {
+    if (!groups.has(set.exercise)) groups.set(set.exercise, []);
+    groups.get(set.exercise).push(set);
+  }
+  return [...groups].map(([exercise, items]) => ({ exercise, sets: items }));
+}
+
+export const formatSet = set => (set.weight_kg != null ? `${Number(set.weight_kg).toLocaleString('pt-BR')} kg × ${set.reps}` : `${set.reps} reps`);
