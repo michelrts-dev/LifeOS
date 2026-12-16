@@ -1,6 +1,6 @@
 # LifeOS
 
-Workspace pessoal para organizar tarefas, projetos, anotações e hábitos.
+Workspace pessoal para organizar tarefas, projetos, anotações, hábitos, treinos e finanças.
 
 ## Tecnologias
 
@@ -15,7 +15,7 @@ src/
 ├── main.jsx              # ponto de entrada
 ├── App.jsx               # sessão, navegação e ações do workspace
 ├── components/           # login, layout, lista de tarefas, modal, UI comum
-├── pages/                # visão geral, tarefas, projetos, anotações, hábitos, configurações
+├── pages/                # visão geral, tarefas, projetos, anotações, hábitos, treinos, financeiro, configurações
 ├── hooks/                # useSession (auth) e useWorkspace (dados)
 ├── lib/                  # cliente Supabase e regras puras testáveis
 └── styles.css
@@ -59,6 +59,8 @@ http://localhost:5173/**
 - Tarefas: criar (com prioridade e prazo), concluir, filtrar e excluir.
 - Projetos, anotações e hábitos: criar, editar e excluir (status do projeto e pausa do hábito na edição).
 - Hábitos: marcar o dia, sequência atual (em dias ou semanas, conforme a frequência) e histórico dos últimos 14 dias.
+- Treinos: registrar treino (tipo, data, duração, observações), editar e excluir; resumo da semana.
+- Financeiro: lançar entradas e saídas (valor, data, categoria), editar e excluir; entradas, saídas e saldo do mês.
 
 ## Próximas entregas
 

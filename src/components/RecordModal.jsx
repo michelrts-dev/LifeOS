@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { formPayload } from '../lib/domain.js';
+import { dayKey, formPayload } from '../lib/domain.js';
 
 // Campos de cada tipo de registro. As validações finais ficam nos checks do banco.
 // editOnly: só aparece ao editar. emptyValue: valor gravado quando o campo é apagado.
@@ -42,11 +42,34 @@ const FORMS = {
       { name: 'is_active', label: 'Situação', type: 'boolean', editOnly: true, options: [['true', 'Ativo'], ['false', 'Pausado']] },
     ],
   },
+  workouts: {
+    title: 'Novo treino',
+    editTitle: 'Editar treino',
+    fields: [
+      { name: 'title', label: 'Treino', required: true, maxLength: 120, placeholder: 'Ex.: Peito e tríceps, Corrida 5 km' },
+      { name: 'kind', label: 'Tipo', type: 'select', defaultValue: 'strength', options: [['strength', 'Musculação'], ['cardio', 'Cardio'], ['sport', 'Esporte'], ['mobility', 'Mobilidade'], ['other', 'Outro']] },
+      { name: 'performed_on', label: 'Data', type: 'date', required: true, defaultValue: dayKey },
+      { name: 'duration_min', label: 'Duração (min)', type: 'number', min: 1, max: 1440, step: 1, placeholder: 'Opcional' },
+      { name: 'notes', label: 'Observações', type: 'textarea', placeholder: 'Exercícios, cargas, como se sentiu (opcional)' },
+    ],
+  },
+  transactions: {
+    title: 'Nova movimentação',
+    editTitle: 'Editar movimentação',
+    fields: [
+      { name: 'kind', label: 'Tipo', type: 'select', defaultValue: 'expense', options: [['expense', 'Saída'], ['income', 'Entrada']] },
+      { name: 'description', label: 'Descrição', required: true, maxLength: 200, placeholder: 'Ex.: Mercado, Salário' },
+      { name: 'amount', label: 'Valor (R$)', type: 'number', required: true, min: '0.01', step: '0.01', placeholder: '0,00' },
+      { name: 'occurred_on', label: 'Data', type: 'date', required: true, defaultValue: dayKey },
+      { name: 'category', label: 'Categoria', placeholder: 'Ex.: Alimentação, Moradia, Lazer' },
+    ],
+  },
 };
 
 function Field({ field, value }) {
   const { type = 'text', options, label, editOnly, emptyValue, rows, ...props } = field;
   if (value !== undefined && value !== null) props.defaultValue = String(value);
+  else if (typeof props.defaultValue === 'function') props.defaultValue = props.defaultValue(); // ex.: data de hoje ao abrir
   let control;
   if (type === 'textarea') control = <textarea rows={rows ?? 3} {...props} />;
   else if (type === 'select' || type === 'boolean') control = <select {...props}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>;

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   filterTasks, nextTaskStatus, overviewStats, displayName, greeting, formPayload, authRedirectUrl,
-  dayKey, addDays, weekKey, habitStreak, habitHistory,
+  dayKey, addDays, weekKey, habitStreak, habitHistory, byDateDesc, workoutWeekStats, monthSummary,
 } from '../src/lib/domain.js';
 
 const tasks = [
@@ -99,4 +99,37 @@ test('habitHistory lista os últimos dias em ordem marcando os registrados', () 
     { key: '2026-12-14', done: false },
     { key: '2026-12-15', done: true },
   ]);
+});
+
+test('workoutWeekStats conta só a semana corrente', () => {
+  const workouts = [
+    { performed_on: '2026-12-14', duration_min: 60 }, // segunda
+    { performed_on: '2026-12-16', duration_min: null },
+    { performed_on: '2026-12-13', duration_min: 45 }, // domingo anterior
+  ];
+  assert.deepEqual(workoutWeekStats(workouts, '2026-12-16'), { count: 2, minutes: 60 });
+});
+
+test('monthSummary soma o mês em centavos', () => {
+  const tx = [
+    { occurred_on: '2026-12-01', kind: 'income', amount: '1000.10' },
+    { occurred_on: '2026-12-10', kind: 'expense', amount: '0.20' },
+    { occurred_on: '2026-12-11', kind: 'expense', amount: 0.1 },
+    { occurred_on: '2026-11-30', kind: 'expense', amount: '500' },
+  ];
+  assert.deepEqual(monthSummary(tx, '2026-12-16'), { income: 1000.1, expense: 0.3, balance: 999.8 });
+});
+
+test('byDateDesc ordena pela data e desempata pela criação', () => {
+  const rows = [
+    { d: '2026-12-01', created_at: '1' },
+    { d: '2026-12-05', created_at: '1' },
+    { d: '2026-12-01', created_at: '2' },
+  ];
+  assert.deepEqual(byDateDesc(rows, 'd').map(r => r.d + r.created_at), ['2026-12-051', '2026-12-012', '2026-12-011']);
+});
+
+test('formPayload converte campos numéricos', () => {
+  const numFields = [{ name: 'amount', type: 'number' }, { name: 'duration_min', type: 'number' }];
+  assert.deepEqual(formPayload({ amount: '420.35', duration_min: '' }, numFields, true), { amount: 420.35, duration_min: null });
 });

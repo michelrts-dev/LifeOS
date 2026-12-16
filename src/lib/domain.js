@@ -52,7 +52,9 @@ export function formPayload(values, fields, editing = false) {
       if (editing) payload[field.name] = field.emptyValue ?? null;
       continue;
     }
-    payload[field.name] = field.type === 'boolean' ? value === 'true' : value;
+    if (field.type === 'boolean') value = value === 'true';
+    else if (field.type === 'number') value = Number(value);
+    payload[field.name] = value;
   }
   return payload;
 }
@@ -102,4 +104,34 @@ export function habitHistory(days, today, count = 14) {
     const key = addDays(today, i - count + 1);
     return { key, done: done.has(key) };
   });
+}
+
+export const WORKOUT_KIND_LABELS = { strength: 'Musculação', cardio: 'Cardio', sport: 'Esporte', mobility: 'Mobilidade', other: 'Outro' };
+export const TRANSACTION_KIND_LABELS = { income: 'Entrada', expense: 'Saída' };
+
+export const formatMoney = value => Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+// Registros com data (YYYY-MM-DD) do mais recente ao mais antigo.
+export function byDateDesc(rows, field) {
+  return [...rows].sort((a, b) => b[field].localeCompare(a[field]) || b.created_at.localeCompare(a.created_at));
+}
+
+// Treinos da semana corrente (segunda a domingo) e minutos somados.
+export function workoutWeekStats(workouts, today) {
+  const week = weekKey(today);
+  const current = workouts.filter(w => weekKey(w.performed_on) === week);
+  return { count: current.length, minutes: current.reduce((sum, w) => sum + (w.duration_min || 0), 0) };
+}
+
+// Entradas, saídas e saldo do mês de `today`. Soma em centavos para não acumular erro de ponto flutuante.
+export function monthSummary(transactions, today) {
+  const month = today.slice(0, 7);
+  let income = 0;
+  let expense = 0;
+  for (const t of transactions) {
+    if (t.occurred_on.slice(0, 7) !== month) continue;
+    const cents = Math.round(Number(t.amount) * 100);
+    if (t.kind === 'income') income += cents; else expense += cents;
+  }
+  return { income: income / 100, expense: expense / 100, balance: (income - expense) / 100 };
 }

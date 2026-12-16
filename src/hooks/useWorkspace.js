@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 
-export const TABLES = ['tasks', 'projects', 'notes', 'habits', 'habit_logs'];
+export const TABLES = ['tasks', 'projects', 'notes', 'habits', 'habit_logs', 'workouts', 'transactions'];
 const PAGE = 1000; // limite padrão de linhas por requisição da API do Supabase
 
 // Busca a tabela inteira em páginas, para não cortar o histórico em silêncio.

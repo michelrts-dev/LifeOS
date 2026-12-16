@@ -8,6 +8,8 @@ export const SECTIONS = [
   ['projects', 'Projetos', 'folder'],
   ['notes', 'Anotações', 'note'],
   ['habits', 'Hábitos', 'habit'],
+  ['workouts', 'Treinos', 'dumbbell'],
+  ['finance', 'Financeiro', 'wallet'],
 ];
 const today = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
 

@@ -5,6 +5,7 @@ import Layout from './components/Layout.jsx';
 import Overview from './pages/Overview.jsx';
 import Tasks from './pages/Tasks.jsx';
 import { Habits, Notes, Projects, Settings } from './pages/Collections.jsx';
+import { Finance, Workouts } from './pages/Tracking.jsx';
 import { useSession } from './hooks/useSession.js';
 import { useWorkspace } from './hooks/useWorkspace.js';
 import { dayKey, nextTaskStatus } from './lib/domain.js';
@@ -62,6 +63,8 @@ function Workspace({ user }) {
     projects: <Projects projects={data.projects} {...recordActions('projects')} />,
     notes: <Notes notes={data.notes} {...recordActions('notes')} />,
     habits: <Habits habits={data.habits} logs={data.habit_logs} onToggleToday={toggleHabitToday} savingHabits={savingHabits} {...recordActions('habits')} />,
+    workouts: <Workouts workouts={data.workouts} {...recordActions('workouts')} />,
+    finance: <Finance transactions={data.transactions} {...recordActions('transactions')} />,
     settings: <Settings user={user} />,
   };
 

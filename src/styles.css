@@ -138,6 +138,16 @@ ul { list-style: none; margin: 0; padding: 0; }
 .streak svg { width: 15px; height: 15px; }
 .streak.active { color: #f3b47d; }
 .habit-copy { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.stats-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.entry-list { list-style: none; margin: 0; padding: 0; }
+.entry-row { display: flex; align-items: center; gap: 13px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.entry-row:last-child { border: 0; }
+.entry-date { flex: none; width: 58px; font-size: 12px; color: #7bd1df; text-transform: uppercase; letter-spacing: .5px; }
+.entry-copy { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.entry-copy small { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.amount { font: 700 14px Manrope, sans-serif; white-space: nowrap; }
+.amount.income { color: #76d9ba; }
+.amount.expense { color: #f3b47d; }
 .habit-copy strong { font-size: 14px; }
 .habit-copy small { font-size: 12px; color: var(--muted); }
 .settings-card { max-width: 560px; }
@@ -195,6 +205,8 @@ ul { list-style: none; margin: 0; padding: 0; }
   .welcome-panel h2 { font-size: 22px; }
   .welcome-art { display: none; }
   .stats-grid { gap: 10px; }
+  .stats-grid.three { grid-template-columns: 1fr; }
+  .entry-row { flex-wrap: wrap; }
   .stat-card { padding: 14px; min-height: 120px; }
   .content-grid, .card-grid { grid-template-columns: 1fr; }
   .auth-screen { grid-template-columns: 1fr; }

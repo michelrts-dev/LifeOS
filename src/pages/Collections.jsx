@@ -5,7 +5,7 @@ import { dayKey, FREQUENCY_LABELS, habitHistory, habitStreak, PROJECT_STATUS_LAB
 const date = value => new Date(value).toLocaleDateString('pt-BR');
 const shortDate = key => new Date(`${key}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
 
-function RowActions({ noun, row, onEdit, onDelete }) {
+export function RowActions({ noun, row, onEdit, onDelete }) {
   return (
     <div className="row-actions">
       <EditButton label={`Editar ${noun}`} onClick={() => onEdit(row)} />
